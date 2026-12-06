@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import re
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 
 STATIC = Path(__file__).resolve().parent.parent / "vodpipe" / "static"
 HTML = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -187,10 +189,6 @@ class ContentSecurityPolicyTests(unittest.TestCase):
         self.assertNotIn("setAttribute('style'", JS)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ChunkTableTests(unittest.TestCase):
     """Every per-artifact status the state model carries has to be on the
     chunk row. The UI is a pipeline of chips, not a table, but the contract
@@ -239,7 +237,7 @@ def contrast_ratio(foreground: str, background: str) -> float:
 
 
 class PaletteContrastTests(unittest.TestCase):
-    """docs/DESIGN.md commits to WCAG 2.2 AA. The tokens have to actually meet it.
+    """Check WCAG AA contrast for the dashboard’s central text and controls.
 
     The restyle set `--on-live` to white, which is 2.91:1 on `--live` -- below
     even the 3:1 non-text floor -- and it lands on Record, Stop and the REC
@@ -287,3 +285,59 @@ class PaletteContrastTests(unittest.TestCase):
         match = re.search(r"button\.stop,\s*button\.record\s*\{([^}]*)\}", CSS)
         self.assertIsNotNone(match, "button.stop/.record rule must exist")
         self.assertIn("var(--on-live)", match.group(1))
+
+
+    def test_danger_button_text_is_readable(self):
+        match = re.search(r"button\.danger\s*\{([^}]*)\}", CSS)
+        self.assertIsNotNone(match)
+        colour = re.search(r"\bcolor:\s*var\((--[\w-]+)\)", match.group(1))
+        self.assertIsNotNone(colour, "Use a text colour token for danger controls")
+        ratio = contrast_ratio(self.token(colour.group(1)), self.token("--panel"))
+        self.assertGreaterEqual(round(ratio, 2), 4.5)
+
+
+class DashboardAssets(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+
+    def handle_starttag(self, tag, attrs):
+        for name, value in attrs:
+            if name == "src" or (tag == "link" and name == "href"):
+                self.urls.append(value)
+            elif name == "srcset" and value:
+                self.urls.extend(candidate.split()[0]
+                                 for candidate in value.split(",") if candidate.strip())
+
+
+class DashboardDesignTests(unittest.TestCase):
+    def test_page_assets_are_bundled(self):
+        page = DashboardAssets()
+        page.feed(HTML)
+        for url in page.urls:
+            with self.subTest(url=url):
+                parsed = urlsplit(url)
+                self.assertFalse(parsed.scheme or parsed.netloc)
+                self.assertTrue((STATIC / parsed.path.lstrip("/")).is_file())
+        self.assertNotRegex(CSS, r"@import\b|@font-face\b")
+        self.assertNotRegex(CSS, r"url\(\s*['\"]?(?:[a-zA-Z][\w+.-]*:|//)")
+
+    def test_reduced_motion_stops_recording_pulse_and_progress_transition(self):
+        media = re.search(r"@media\s*\(prefers-reduced-motion:\s*reduce\)\s*"
+                          r"\{((?:[^{}]*\{[^{}]*\})*)\s*\}", CSS)
+        self.assertIsNotNone(media)
+        declarations = {}
+        for selectors, body in re.findall(r"([^{}]+)\{([^{}]*)\}", media.group(1)):
+            for selector in selectors.split(","):
+                declarations[selector.strip()] = body
+        for selector, property_name in ((".dot.rec", "animation"),
+                                        (".state.rec", "animation"),
+                                        ("button", "transition"),
+                                        (".bar > span", "transition")):
+            with self.subTest(selector=selector):
+                self.assertRegex(declarations.get(selector, ""),
+                                 rf"\b{property_name}:\s*none\s*;")
+
+
+if __name__ == "__main__":
+    unittest.main()

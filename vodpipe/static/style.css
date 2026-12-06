@@ -223,7 +223,7 @@ button.ghost:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.18)
 button.danger {
   background: transparent;
   border: 0;
-  color: var(--faint);
+  color: var(--muted);
   font-weight: 500;
   padding: 6px 8px;
   box-shadow: none;
@@ -345,11 +345,6 @@ form { display: flex; gap: var(--space-2); }
 .dot.armed { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-dim); }
 .dot.unknown { background: #7f8aa3; box-shadow: 0 0 0 3px rgba(127, 138, 163, 0.18); }
 @keyframes pulse { 50% { opacity: 0.4; } }
-@media (prefers-reduced-motion: reduce) {
-  .dot.rec, .state.rec { animation: none; }
-  button { transition: none; }
-}
-
 .auto { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 
 .live { display: grid; }
@@ -386,6 +381,11 @@ form { display: flex; gap: var(--space-2); }
 
 .bar { height: 3px; background: var(--panel-2); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--live); transition: width 0.6s linear; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dot.rec, .state.rec { animation: none; }
+  button, .bar > span { transition: none; }
+}
 
 .live-toolbar {
   display: flex;
