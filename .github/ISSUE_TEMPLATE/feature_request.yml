@@ -1,14 +1,13 @@
 name: Feature request
-description: Propose a change. Please read CLAUDE.md first — a lot has been tried already.
+description: Propose a change to the recording and transcription pipeline.
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        `CLAUDE.md` records the decisions this project has already settled and why, including
-        several features that were built and then deliberately removed (the automatic cut,
-        filler tagging, paid summary APIs). If your idea is one of those, say what is
-        different about your case.
+        The [contributor guidance](https://github.com/rune-gh/twitch-vod-pipeline/blob/main/AGENTS.md) explains the editing workflow this
+        project supports. If your idea revisits automatic cuts, filler tagging, or paid
+        report APIs, explain what has changed since the earlier versions.
 
   - type: textarea
     id: problem
@@ -37,4 +36,4 @@ body:
       label: Constraints
       options:
         - label: This can be done with the Python standard library only (no new dependencies).
-        - label: I have read the relevant section of CLAUDE.md.
+        - label: I have read the relevant contributor guidance.
