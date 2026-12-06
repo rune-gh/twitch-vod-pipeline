@@ -32,12 +32,10 @@ unavailable. Start there when something will not run.
 ## Before you open a pull request
 
 1. **Run the full suite.** `python -m unittest discover -s tests -t .` — all green.
-2. **Read `CLAUDE.md`.** It is the project's engineering memory: every non-obvious
-   decision, with the failure that caused it. Most "obvious improvements" to this codebase
-   have already been tried and are written up there with the reason they were reverted.
-   Changing something it documents is fine — contradicting it silently is not.
-3. **Read `docs/DESIGN.md`** if you are touching the dashboard. The palette is contrast-tested
-   in `tests/test_ui_contract.py`; a colour picked by eye will fail the suite.
+2. **Read [`AGENTS.md`](../AGENTS.md)** for the product boundaries and when to verify
+   changes on real media or with an external tool.
+3. **For dashboard changes,** check `vodpipe/static/style.css` and `tests/test_ui_contract.py`.
+   The suite checks contrast, reduced motion and whether assets are bundled.
 
 ## The failure modes this project actually has
 

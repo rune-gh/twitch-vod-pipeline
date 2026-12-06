@@ -874,14 +874,9 @@ Contributions are welcome. Start with **[CONTRIBUTING.md](.github/CONTRIBUTING.m
 the setup (there is almost none), how to run the suite, and the three failure modes this
 codebase actually has.
 
-Two documents are worth reading before proposing a change:
-
-- **[`CLAUDE.md`](CLAUDE.md)** is the project's engineering memory. Every non-obvious
-  decision is recorded there with the failure that caused it, including several features
-  that were built and then deliberately removed. Most "obvious improvements" have already
-  been tried and are written up with the reason they were reverted.
-- **[`docs/DESIGN.md`](docs/DESIGN.md)** is the dashboard's design system. The palette is
-  contrast-tested in CI, so a colour picked by eye will fail the suite.
+[`AGENTS.md`](AGENTS.md) records the product boundaries and how to verify changes to
+media and provider invocations. The dashboard's styles live in `vodpipe/static/style.css`,
+and the test suite checks palette contrast and reduced motion.
 
 Please report security issues privately — see [SECURITY.md](.github/SECURITY.md). By taking part
 you agree to the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
@@ -892,7 +887,8 @@ Every release attaches the compiled `VODPipeline.exe`, an sdist, a wheel and a
 `SHA256SUMS.txt`, all built by
 [the release workflow](.github/workflows/release.yml) from the tagged commit rather than
 uploaded by hand — see **[the latest release](https://github.com/MrBeldum/twitch-vod-pipeline/releases/latest)**
-and [CHANGELOG.md](docs/CHANGELOG.md).
+and [CHANGELOG.md](docs/CHANGELOG.md). Settled design decisions and the findings behind them are in
+[docs/decisions.md](docs/decisions.md).
 
 The same wheel and sdist go to [PyPI](https://pypi.org/project/vodpipe/) as `vodpipe`,
 published by [a workflow](.github/workflows/publish-pypi.yml) over PyPI's Trusted
